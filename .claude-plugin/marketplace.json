@@ -1,0 +1,17 @@
+{
+  "name": "astack",
+  "owner": {
+    "name": "Awais Hussain"
+  },
+  "metadata": {
+    "description": "Software engineering workflow skills for Claude Code and Codex."
+  },
+  "plugins": [
+    {
+      "name": "astack",
+      "source": "./",
+      "description": "A software engineering workflow for planning, implementation, debugging, and review.",
+      "category": "Developer Tools"
+    }
+  ]
+}
