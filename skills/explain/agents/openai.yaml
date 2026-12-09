@@ -1,0 +1,6 @@
+interface:
+  display_name: "Explain in HTML"
+  short_description: "Source-backed HTML explanations with interactive diagrams"
+  default_prompt: "Use $astack:explain to explain this topic with source-backed diagrams, short factual text and a browser-verified HTML document."
+policy:
+  allow_implicit_invocation: false

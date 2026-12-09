@@ -1,0 +1,6 @@
+interface:
+  display_name: "astack go"
+  short_description: "Run the software engineering workflow"
+  default_prompt: "Use $astack:go for this task."
+policy:
+  allow_implicit_invocation: false

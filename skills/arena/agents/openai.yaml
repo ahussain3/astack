@@ -1,0 +1,6 @@
+interface:
+  display_name: "Arena"
+  short_description: "Run competing agents and verify the best result"
+  default_prompt: "Use $astack:arena to have multiple agents attempt this task and select the best result."
+policy:
+  allow_implicit_invocation: false

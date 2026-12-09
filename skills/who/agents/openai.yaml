@@ -1,0 +1,6 @@
+interface:
+  display_name: "Who"
+  short_description: "Find the best people and teams for a question"
+  default_prompt: "Use $astack:who to find who has the best context for this question."
+policy:
+  allow_implicit_invocation: false

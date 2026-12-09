@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review PR"
+  short_description: "Explain PR behavior, motivation, and cross-codebase risks"
+  default_prompt: "Use $astack:review-pr to explain and assess this pull request."

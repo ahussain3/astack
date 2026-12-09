@@ -1,0 +1,9 @@
+{
+  "name": "astack",
+  "version": "0.1.29",
+  "description": "A software engineering workflow for planning, implementation, debugging, and review.",
+  "license": "UNLICENSED",
+  "author": {
+    "name": "astack contributors"
+  }
+}

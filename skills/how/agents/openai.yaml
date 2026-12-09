@@ -1,0 +1,6 @@
+interface:
+  display_name: "How"
+  short_description: "Explain how a subsystem works"
+  default_prompt: "Use $astack:how to explain how this works."
+policy:
+  allow_implicit_invocation: false

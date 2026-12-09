@@ -1,0 +1,6 @@
+interface:
+  display_name: "Plan"
+  short_description: "Design a feature and its verifiable PR stack"
+  default_prompt: "Use $astack:plan to produce a technical design for this change."
+policy:
+  allow_implicit_invocation: false

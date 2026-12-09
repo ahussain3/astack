@@ -1,0 +1,6 @@
+interface:
+  display_name: "Bug fix"
+  short_description: "Reproduce, root-cause, fix, and verify a bug"
+  default_prompt: "Use $astack:bugfix to fix this bug."
+policy:
+  allow_implicit_invocation: false

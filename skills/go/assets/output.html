@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Task name</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fffff8;
+      --ink: #111;
+      --muted: #5a5a5a;
+      --rule: #d8d6cc;
+      --accent: #8b2c1d;
+      --button-ink: #fff;
+      --status-bg: #f2f0e4;
+      --ready-bg: #eaf2e5;
+      --ready-ink: #285336;
+      --active-bg: #f6e9df;
+      --active-ink: #79321e;
+      --blocked-bg: #f9e7e6;
+      --blocked-ink: #8e2424;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #161615;
+        --ink: #ecebe6;
+        --muted: #aaa79e;
+        --rule: #3a3833;
+        --accent: #ed8d78;
+        --button-ink: #271510;
+        --status-bg: #282722;
+        --ready-bg: #24372a;
+        --ready-ink: #a9dfb4;
+        --active-bg: #3a2720;
+        --active-ink: #f6ab98;
+        --blocked-bg: #421f23;
+        --blocked-ink: #ffb4ad;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.5 "Source Sans 3", system-ui, sans-serif;
+    }
+    main {
+      max-inline-size: 40rem;
+      margin-inline: auto;
+      padding: 1.5rem clamp(1rem, 4vw, 1.5rem) 2rem;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: 1.375rem; line-height: 1.25; font-weight: 650; }
+    h2 { font-size: 1rem; line-height: 1.4; font-weight: 650; }
+    p + p { margin-block-start: .5rem; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-block: .625rem;
+      padding: .15rem .55rem;
+      border-radius: .375rem;
+      background: var(--status-bg);
+      color: var(--ink);
+      font-size: .8125rem;
+      font-weight: 650;
+    }
+    .status::before {
+      content: "";
+      inline-size: .45rem;
+      block-size: .45rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.ready, .task.done .task-state, .agent[data-state="finished"] .agent-state {
+      background: var(--ready-bg);
+      color: var(--ready-ink);
+    }
+    .status.active, .task.active .task-state {
+      background: var(--active-bg);
+      color: var(--active-ink);
+    }
+    .status.blocked, .task.blocked .task-state,
+    .agent:is([data-state="blocked"], [data-state="blocked-on-input"]) .agent-state {
+      background: var(--blocked-bg);
+      color: var(--blocked-ink);
+    }
+    .agent {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .125rem .5rem;
+      margin-block-start: .5rem;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    .agent-state { color: var(--ink); font-weight: 650; }
+    [data-elapsed] { font-variant-numeric: tabular-nums; }
+    .agent-state::before {
+      content: "";
+      display: inline-block;
+      inline-size: .45rem;
+      block-size: .45rem;
+      margin-inline-end: .375rem;
+      border-radius: 50%;
+      background: var(--muted);
+      vertical-align: .075em;
+    }
+    .agent:is([data-state="finished"], [data-state="blocked"], [data-state="blocked-on-input"]) .agent-state {
+      padding: .0625rem .375rem;
+      border-radius: .375rem;
+    }
+    .agent:is([data-state="finished"], [data-state="blocked"], [data-state="blocked-on-input"]) .agent-state::before {
+      background: currentColor;
+    }
+    .agent[data-recent] .agent-state::before { background: var(--accent); }
+    @media (prefers-reduced-motion: no-preference) {
+      .agent[data-recent] .agent-state::before {
+        animation: agent-pulse 1.6s ease-in-out infinite;
+      }
+    }
+    @keyframes agent-pulse {
+      50% { opacity: .45; transform: scale(.75); }
+    }
+    .muted { color: var(--muted); }
+    section {
+      margin-block-start: 1.125rem;
+      padding-block-start: .875rem;
+      border-block-start: 1px solid var(--rule);
+    }
+    section > :not(h2) { margin-block-start: .5rem; }
+    .brief {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: .35rem .75rem;
+    }
+    .brief dt { font-weight: 650; }
+    .decision-needed {
+      padding: .625rem .75rem;
+      border-inline-start: .1875rem solid var(--blocked-ink);
+      background: var(--blocked-bg);
+    }
+    .decision-form, .decision-form textarea { margin-block-start: .5rem; }
+    .decision-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .375rem;
+      margin-block-end: .5rem;
+    }
+    .decision-form button, .decision-form textarea {
+      border-radius: .375rem;
+      font: inherit;
+    }
+    .decision-form button { min-block-size: 2.75rem; cursor: pointer; }
+    .decision-option {
+      padding: .375rem .625rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .decision-form textarea {
+      inline-size: 100%;
+      min-block-size: 4.5rem;
+      padding: .375rem .5rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      resize: vertical;
+    }
+    .decision-form .action { border: 0; font-weight: 650; }
+    .decision-feedback { margin-block-start: .375rem; }
+    .decision-feedback:empty { display: none; }
+    .progress {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .375rem .625rem;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    progress { inline-size: 8rem; block-size: .625rem; accent-color: var(--accent); }
+    .tasks {
+      margin-block-end: 0;
+      padding-inline-start: 1.375rem;
+    }
+    .task {
+      padding-block: .5rem;
+      padding-inline-start: .25rem;
+    }
+    .task + .task { border-block-start: 1px solid var(--rule); }
+    .task::marker { color: var(--muted); }
+    .task-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem .5rem;
+    }
+    .task p { margin-block-start: .25rem; }
+    .task-links { font-size: .875rem; }
+    .task-links a { margin-inline-end: .5rem; }
+    .task-evidence { margin-block-start: .375rem; }
+    .task-evidence > summary { color: var(--accent); cursor: pointer; }
+    .task-evidence img { display: block; max-inline-size: 100%; block-size: auto; }
+    .task-state {
+      display: inline-flex;
+      gap: .25rem;
+      padding: .0625rem .375rem;
+      border-radius: .375rem;
+      background: var(--status-bg);
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .verify {
+      margin-block-end: 0;
+      padding-inline-start: 1.375rem;
+    }
+    .verify li + li { margin-block-start: .375rem; }
+    a { color: var(--accent); text-underline-offset: .16em; }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      padding: .375rem .75rem;
+      border-radius: .375rem;
+      background: var(--accent);
+      color: var(--button-ink);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .action:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    code { font-family: "Source Code Pro", ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Task name</h1>
+      <p class="agent" data-state="working" data-started-at="">
+        <span class="agent-state">Agent working</span>
+        <span>Describe the current activity.</span>
+        <span>Last update <time datetime="">enter update time</time></span>
+        <span style="margin-inline-start: auto; text-align: end; white-space: nowrap">Elapsed <time data-elapsed datetime="PT0S">—</time></span>
+      </p>
+      <p>Summarize the current outcome in one sentence.</p>
+    </header>
+
+    <section aria-labelledby="brief">
+      <h2 id="brief">Task brief</h2>
+      <dl class="brief">
+        <dt>Goal:</dt>
+        <dd>State the outcome to achieve.</dd>
+        <dt>Criteria:</dt>
+        <dd>Name the observable conditions for success.</dd>
+        <dt>Artifact:</dt>
+        <dd>Name the proof or deliverable and link it as soon as it exists.</dd>
+        <dt>Expected size:</dt>
+        <dd>State the intended scope or say what is unresolved.</dd>
+        <dt>Constraints:</dt>
+        <dd>State the limits that govern the work.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="decisions">
+      <h2 id="decisions">Decisions</h2>
+      <!-- When input is needed, replace the line below with:
+      <div class="decision-needed">
+        <p><strong>Decision needed</strong></p>
+        <p>Ask the specific question.</p>
+        <p>State the options, recommendation, and what is blocked.</p>
+        <form class="decision-form" data-decision-form data-decision-id="DECISION_ID">
+          <div class="decision-options" aria-label="Suggested replies">
+            <button class="decision-option" type="button" data-choice="First option">First option</button>
+            <button class="decision-option" type="button" data-choice="Second option">Second option</button>
+          </div>
+          <label for="decision-reply">Your decision</label>
+          <textarea id="decision-reply" data-decision-reply required></textarea>
+          <button class="action" type="submit">Copy reply for chat</button>
+          <p class="decision-feedback" data-decision-feedback role="status"></p>
+          <textarea aria-label="Reply to copy into chat" data-copy-reply readonly hidden></textarea>
+        </form>
+      </div>
+      -->
+      <p>No decisions needed.</p>
+      <!-- Record important decisions already made, their rationale, and source links. -->
+    </section>
+
+    <section aria-labelledby="tasks">
+      <h2 id="tasks">Plan for victory</h2>
+      <p class="progress">
+        <label for="task-progress">1 of 3 steps done</label>
+        <progress id="task-progress" value="1" max="3"></progress>
+      </p>
+      <ol class="tasks">
+        <li class="task done">
+          <div class="task-heading">
+            <strong>First concrete action</strong>
+            <span class="task-state"><span aria-hidden="true">✓</span> Done</span>
+          </div>
+          <p>State the observed result and what the reviewer can verify.</p>
+          <!-- Attach the actual output or check here as a direct link or an inline excerpt. -->
+        </li>
+        <li class="task active" aria-current="step">
+          <div class="task-heading">
+            <strong>Next concrete action</strong>
+            <span class="task-state"><span aria-hidden="true">•</span> In progress</span>
+          </div>
+          <p>State the current action and the result you expect.</p>
+          <!-- Show the starting input here, then attach drafts and intermediate results as they appear. -->
+        </li>
+        <li class="task">
+          <div class="task-heading">
+            <strong>Verify the goal and deliver the result</strong>
+            <span class="task-state"><span aria-hidden="true">□</span> Pending</span>
+          </div>
+          <p>Name the final check and the expected outcome.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="verify">
+      <h2 id="verify">How to verify</h2>
+      <!-- Add a delivery badge here when it matters, such as Ready for review. -->
+      <!-- If a destination exists, insert a link styled as the main action:
+      <a class="action" href="VERIFIED_URL">Review pull request</a>
+      -->
+      <ol class="verify">
+        <li>Open or run the relevant check. State what should be visible or true.</li>
+      </ol>
+    </section>
+  </main>
+  <script data-astack-runtime>
+    const main = document.querySelector("main");
+    const relativeTime = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+
+    function updateActivity() {
+      const agent = main.querySelector(".agent");
+      const state = agent?.querySelector(".agent-state");
+      const updated = agent?.querySelector("time[datetime]:not([data-elapsed])");
+      if (!state || !updated) return;
+
+      const now = Date.now();
+      const timestamp = Date.parse(updated.dateTime);
+      const working = agent.dataset.state === "working";
+      const age = now - timestamp;
+      const recent = working && age >= 0 && age < 120_000;
+      agent.toggleAttribute("data-recent", recent);
+      if (working) setText(state, recent ? "Agent working" : "Agent activity unconfirmed");
+      if (Number.isFinite(age)) {
+        const seconds = Math.floor(Math.max(0, age) / 1000);
+        const minutes = Math.floor(seconds / 60);
+        if (seconds === 0) setText(updated, "just now");
+        else if (seconds < 60) setText(updated, relativeTime.format(-seconds, "second"));
+        else if (minutes < 60) setText(updated, relativeTime.format(-minutes, "minute"));
+        else setText(updated, new Date(timestamp).toLocaleString());
+      }
+
+      const elapsed = agent.querySelector("[data-elapsed]");
+      const started = Date.parse(agent.dataset.startedAt);
+      const duration = (working ? now : timestamp) - started;
+      if (elapsed && Number.isFinite(duration) && duration >= 0) {
+        const seconds = Math.floor(duration / 1000);
+        const clock = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+        setText(elapsed, clock.map(value => String(value).padStart(2, "0")).join(":"));
+        elapsed.dateTime = `PT${seconds}S`;
+      }
+    }
+
+    function setText(element, text) {
+      if (element.textContent !== text) element.textContent = text;
+    }
+
+    const decisionLabels = new WeakMap();
+    function connectDecisionForm(form) {
+      if (decisionLabels.has(form)) return;
+      const reply = form.querySelector("[data-decision-reply]");
+      const feedback = form.querySelector("[data-decision-feedback]");
+      const copyReply = form.querySelector("[data-copy-reply]");
+      const submit = form.querySelector("button[type=submit]");
+      let useChatFallback = false;
+
+      function canSend() {
+        return !useChatFallback && typeof window.openai?.sendFollowUpMessage === "function";
+      }
+
+      function updateSubmitLabel() {
+        submit.textContent = canSend() ? "Send decision to agent" : "Copy reply for chat";
+      }
+
+      updateSubmitLabel();
+      decisionLabels.set(form, updateSubmitLabel);
+
+      for (const choice of form.querySelectorAll("[data-choice]")) {
+        choice.addEventListener("click", () => {
+          reply.value = choice.dataset.choice;
+          feedback.textContent = "";
+          copyReply.hidden = true;
+          reply.focus();
+        });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const decision = reply.value.trim();
+        if (!decision) {
+          feedback.textContent = "Choose an option or write your decision.";
+          reply.focus();
+          return;
+        }
+
+        const text = `Human decision [${form.dataset.decisionId}]\n${decision}`;
+        const prompt = form.hasAttribute("data-decision-example")
+          ? `${text}\nThis is an example only. Record the example decision without deploying or changing real systems.`
+          : text;
+        copyReply.hidden = true;
+        if (canSend()) {
+          submit.disabled = true;
+          try {
+            await window.openai.sendFollowUpMessage({ prompt, title: "Confirm human decision" });
+            feedback.textContent = "The decision stays pending until your reply appears in chat.";
+          } catch {
+            useChatFallback = true;
+            updateSubmitLabel();
+            feedback.textContent = "Confirmation could not open. Copy the reply and send it in chat.";
+          } finally {
+            submit.disabled = false;
+          }
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(prompt);
+          feedback.textContent = "Copied. Paste the reply into chat and send it to the agent.";
+        } catch {
+          copyReply.value = prompt;
+          copyReply.hidden = false;
+          copyReply.select();
+          feedback.textContent = "Copy the prepared reply below, then send it in chat.";
+        }
+      });
+    }
+
+    function connectDecisionForms() {
+      document.querySelectorAll("[data-decision-form]").forEach(connectDecisionForm);
+    }
+
+    window.addEventListener("openai:set_globals", () => {
+      for (const form of document.querySelectorAll("[data-decision-form]")) {
+        decisionLabels.get(form)?.();
+      }
+    });
+
+    function readBlocks(root) {
+      return [...root.children].map((element, index) => ({
+        key: element.id || element.getAttribute("aria-labelledby") || `${element.localName}-${index}`,
+        markup: element.outerHTML,
+        element,
+      }));
+    }
+
+    const interactive = "a[href], button, input, select, textarea, summary, [tabindex]";
+    function controlKey(element) {
+      const decision = element.closest("[data-decision-id]")?.dataset.decisionId ?? "";
+      const identity = element.id || element.getAttribute("href") || element.dataset.choice ||
+        element.getAttribute("name") ||
+        (element.matches("button[type=submit]") ? "submit" : element.textContent.trim());
+      return JSON.stringify([decision, element.localName, identity]);
+    }
+
+    function preserveBlockState(previous, next, focused) {
+      const disclosureKey = details => details.id || details.querySelector("summary")?.textContent.trim();
+      const disclosures = new Map([...previous.querySelectorAll("details")]
+        .map(details => [disclosureKey(details), details.open]));
+      for (const details of next.querySelectorAll("details")) {
+        const key = disclosureKey(details);
+        if (key && disclosures.has(key)) details.open = disclosures.get(key);
+      }
+
+      const forms = [...previous.querySelectorAll("[data-decision-id]")];
+      for (const nextForm of next.querySelectorAll("[data-decision-id]")) {
+        const oldForm = forms.find(form => form.dataset.decisionId === nextForm.dataset.decisionId);
+        const draft = oldForm?.querySelector("[data-decision-reply]");
+        const reply = nextForm.querySelector("[data-decision-reply]");
+        if (draft && reply) {
+          reply.value = draft.value;
+          reply.setSelectionRange(draft.selectionStart, draft.selectionEnd, draft.selectionDirection);
+        }
+      }
+
+      if (!previous.contains(focused)) return;
+      const key = controlKey(focused);
+      const replacement = [...next.querySelectorAll(interactive)].find(element => controlKey(element) === key);
+      const fallback = next.querySelector("h1, h2");
+      if (!replacement && fallback) fallback.tabIndex = -1;
+      return replacement || fallback;
+    }
+
+    function startLivePreview() {
+      let blocks = readBlocks(main);
+      const parser = new DOMParser();
+
+      function applyBlocks(next) {
+        if (!next.length || new Set(next.map(block => block.key)).size !== next.length) return;
+        if (blocks.length === next.length && blocks.every((block, i) => block.markup === next[i].markup)) return;
+        if (main.querySelector("[data-decision-form] button[type=submit]:disabled")) return;
+
+        const previous = new Map(blocks.map(block => [block.key, block]));
+        const focused = document.activeElement;
+        const scroll = { left: scrollX, top: scrollY, behavior: "instant" };
+        let restoreFocus = focused;
+
+        next.forEach((block, index) => {
+          const old = previous.get(block.key);
+          if (old?.markup === block.markup) {
+            block.element = old.element;
+          } else {
+            block.element = document.importNode(block.element, true);
+            if (old) {
+              const replacement = preserveBlockState(old.element, block.element, focused);
+              if (replacement) restoreFocus = replacement;
+              old.element.replaceWith(block.element);
+            }
+          }
+          const position = main.children[index];
+          if (position !== block.element) main.insertBefore(block.element, position ?? null);
+          previous.delete(block.key);
+        });
+        for (const { element } of previous.values()) element.remove();
+        blocks = next;
+        connectDecisionForms();
+        updateActivity();
+        if (restoreFocus?.isConnected && document.activeElement !== restoreFocus) {
+          restoreFocus.focus({ preventScroll: true });
+        }
+        scrollTo(scroll);
+      }
+
+      async function poll() {
+        try {
+          const response = await fetch(location.href, { cache: "no-store", mode: "same-origin" });
+          if (!response.ok) return;
+          const html = await response.text();
+          if (!html.trimEnd().endsWith("</html>")) return;
+          const next = parser.parseFromString(html, "text/html");
+          const incoming = next.querySelector("main");
+          if (incoming && next.querySelector("script[data-astack-runtime]")) {
+            applyBlocks(readBlocks(incoming));
+          }
+        } catch {} finally {
+          setTimeout(poll, 5000);
+        }
+      }
+
+      setTimeout(poll, 5000);
+    }
+
+    if (/^https?:$/.test(location.protocol) && new URLSearchParams(location.search).get("live") === "1") {
+      startLivePreview();
+    }
+    connectDecisionForms();
+    updateActivity();
+    setInterval(updateActivity, 1000);
+  </script>
+</body>
+</html>

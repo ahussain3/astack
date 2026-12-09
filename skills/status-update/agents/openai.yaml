@@ -1,0 +1,6 @@
+interface:
+  display_name: "Status update"
+  short_description: "Report the current goal and work state"
+  default_prompt: "Use $astack:status-update to report the current work state."
+policy:
+  allow_implicit_invocation: false

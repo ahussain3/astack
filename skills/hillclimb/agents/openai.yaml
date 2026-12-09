@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hillclimb"
+  short_description: "Improve agent performance against a benchmark"
+  default_prompt: "Use $astack:hillclimb to improve this benchmark."
+policy:
+  allow_implicit_invocation: false

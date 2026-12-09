@@ -1,0 +1,6 @@
+interface:
+  display_name: "Tutor"
+  short_description: "Learn a topic through Socratic practice"
+  default_prompt: "Use $astack:tutor to teach me this topic interactively."
+policy:
+  allow_implicit_invocation: true

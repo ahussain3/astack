@@ -1,0 +1,6 @@
+interface:
+  display_name: "Reflect"
+  short_description: "Turn conversation lessons into approved skill improvements"
+  default_prompt: "Use $astack:reflect to review this conversation for durable improvements."
+policy:
+  allow_implicit_invocation: false
