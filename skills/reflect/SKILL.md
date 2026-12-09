@@ -1,7 +1,6 @@
 ---
 name: reflect
 description: Review the active conversation with parallel judgment, tooling, and divergent lenses, then propose durable improvements to skills or structural tooling. Use when the user explicitly invokes $astack:reflect.
-disable-model-invocation: true
 ---
 
 # Reflect

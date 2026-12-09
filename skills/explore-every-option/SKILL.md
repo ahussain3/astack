@@ -1,7 +1,6 @@
 ---
 name: explore-every-option
 description: Generate a broad option set for a goal before filtering, then stack-rank every option by how much it advances the goal and its likelihood of success. Use when the user explicitly invokes $astack:explore-every-option.
-disable-model-invocation: true
 ---
 
 # Explore every option

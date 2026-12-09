@@ -1,7 +1,6 @@
 ---
 name: who
 description: Find the people and teams best placed to answer a specific question or advise on a code area. Use a prompt to investigate ownership, recent changes, Slack discussions, history, and in-flight work.
-disable-model-invocation: true
 ---
 
 # Who

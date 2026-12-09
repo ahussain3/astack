@@ -1,7 +1,6 @@
 ---
 name: explain
 description: Create or revise a diagram-first HTML explanation of a system, codebase, concept or workflow. Use when the user asks for $astack:explain or an interactive HTML explanation. Provide source-backed diagrams, short factual text and browser verification. Do not use for ordinary prose answers or production application UI work.
-disable-model-invocation: true
 ---
 
 # Explain in HTML

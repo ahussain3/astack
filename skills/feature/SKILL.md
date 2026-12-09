@@ -1,7 +1,6 @@
 ---
 name: feature
 description: Build a requested feature through design, implementation, verification, and a draft PR or stack with proof. Use when the user explicitly invokes $astack:feature.
-disable-model-invocation: true
 ---
 
 # Feature

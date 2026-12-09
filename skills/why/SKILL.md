@@ -1,7 +1,6 @@
 ---
 name: why
 description: Investigate why code or a system has its current shape, including motivation, history, constraints, and tradeoffs. Use for design rationale, regressions, postmortems, and data-backed thresholds. Use how for runtime behavior.
-disable-model-invocation: true
 ---
 
 # Why

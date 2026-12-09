@@ -1,7 +1,6 @@
 ---
 name: bugfix
 description: Reproduce, scientifically root-cause, fix, and verify a reported bug. Use for bug fixes that require runtime evidence and falsifiable hypothesis testing.
-disable-model-invocation: true
 ---
 
 # Bug fix
