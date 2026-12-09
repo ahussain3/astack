@@ -1,7 +1,6 @@
 ---
 name: go
 description: Run the astack software engineering workflow.
-disable-model-invocation: true
 ---
 
 # Go

@@ -1,7 +1,6 @@
 ---
 name: plan
 description: Produce a technical design and implementation plan without writing code. Use when the user explicitly invokes $astack:plan or when the Feature playbook requires a non-trivial design.
-disable-model-invocation: true
 ---
 
 # Plan

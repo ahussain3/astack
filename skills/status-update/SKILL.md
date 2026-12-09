@@ -1,7 +1,6 @@
 ---
 name: status-update
 description: Report the task brief, ordered plan, decisions, and links to current work and proof. Use when the user asks for a status update.
-disable-model-invocation: true
 ---
 
 # Status update

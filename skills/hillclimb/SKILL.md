@@ -1,7 +1,6 @@
 ---
 name: hillclimb
 description: Improve an agent against a measurable benchmark through controlled, evidence-backed iterations. Use for sustained benchmark improvement, not a one-off diagnosis or fix.
-disable-model-invocation: true
 ---
 
 # Hillclimb

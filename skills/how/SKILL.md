@@ -1,7 +1,6 @@
 ---
 name: how
 description: Explain how a subsystem works, including architecture, runtime flow, ownership, and placement. Use for code walkthroughs and questions such as "how does this work?" or "where should this live?" Use why for motivation and history.
-disable-model-invocation: true
 ---
 
 # How

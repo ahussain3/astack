@@ -1,7 +1,6 @@
 ---
 name: arena
 description: Run multiple independent agents on the same prompt, select the strongest result, synthesize worthwhile ideas, and verify the winner. Use when the user explicitly invokes $astack:arena or a routed workflow needs competing approaches.
-disable-model-invocation: true
 ---
 
 # Arena
